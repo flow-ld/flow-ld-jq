@@ -1,0 +1,46 @@
+name: tests
+
+# Runs the library's cases (tests/cases.json) with the conformance runner of
+# flow-ld-spec (at SPEC_VERSION) and the main branch of flow-ld-shell. The
+# library is checked out as jq_modules/flow-ld/flow-ld-jq, as jqpm installs it.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  SPEC_VERSION: v0.4.0
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: jq_modules/flow-ld/flow-ld-jq
+      - name: Check out the conformance runner
+        uses: actions/checkout@v4
+        with:
+          repository: flow-ld/flow-ld-spec
+          ref: ${{ env.SPEC_VERSION }}
+          path: flow-ld-spec
+      - name: Check out the engine
+        uses: actions/checkout@v4
+        with:
+          repository: flow-ld/flow-ld-shell
+          path: flow-ld-shell
+      - name: Show tool versions
+        run: |
+          jq --version
+          ls -l /bin/sh
+      - name: Run the library's cases
+        run: >-
+          FLOW_LD="$PWD/flow-ld-shell/bin/flow-ld"
+          JQ_LIBRARY_PATH="$PWD/jq_modules"
+          FLOW_LD_CASES="$PWD/jq_modules/flow-ld/flow-ld-jq/tests"
+          flow-ld-spec/tests/run.sh

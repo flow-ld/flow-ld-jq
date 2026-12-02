@@ -1,9 +1,11 @@
-# Flow-LD library (see the specification, "Library"), to be imported by filters:
+# flow-ld-jq: jq library for Flow-LD filters (see README.md). With jqpm:
 #
-#   import "flow-ld" as fl;
+#   import "flow-ld/flow-ld-jq" as fl;
 #
 # Public API: resolve_file, named_input, and the flow constructors. Names
-# starting with "_" are internal (used by the engine).
+# starting with "_" are internal. It relies on the filter context that
+# Flow-LD engines give every jq filter ($ARGS.named.__flow_ld, see the
+# specification, version 0.4, "jq filters").
 #
 # Note: the constructor `error(e)` shadows jq's builtin `error/1` in a filter
 # that *includes* this module; importing it avoids that.
@@ -41,11 +43,11 @@ def _resolve_path($base):
     end;
 
 # ---------------------------------------------------------------------------
-# Context given by the engine to the filters it runs, as
-# --slurpfile __flow_ld <file holding {"base": ..., "named": {...}}>
+# Context given by the engine to the filters it runs: $ARGS.named.__flow_ld,
+# an array holding one object {"base": ..., "named": {...}}
 
 def _context:
-    ($ARGS.named.__flow_ld // error("no Flow-LD context: the filter must be run by the engine"))[0];
+    ($ARGS.named.__flow_ld // error("no Flow-LD context: the filter must be run by a Flow-LD engine"))[0];
 
 # absolute path of a file, relative to the filter's directory (or the base of
 # the Jq flow, for a filter given as code)
