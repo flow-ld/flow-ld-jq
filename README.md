@@ -1,5 +1,7 @@
 # flow-ld-jq
 
+Standard jq library for Flow-LD.
+
 A [jq](https://jqlang.github.io/jq/) library for writing the jq filters of
 [Flow-LD](https://github.com/flow-ld/flow-ld-spec) flows, and for writing flows
 in jq. It resolves paths against the filter's directory, reads named inputs of
