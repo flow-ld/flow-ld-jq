@@ -1,0 +1,111 @@
+[
+  {
+    "name": "named-input",
+    "flow": {
+      "type": "Let",
+      "assign": {
+        "x": {
+          "type": "Constant",
+          "data": [
+            1
+          ]
+        }
+      },
+      "subflow": {
+        "type": "Jq",
+        "filter_ref": "filters/named.jq"
+      }
+    },
+    "expect": {
+      "result": {
+        "var": [
+          1
+        ],
+        "args": {
+          "x": [
+            1
+          ]
+        },
+        "lib": [
+          1
+        ]
+      }
+    }
+  },
+  {
+    "name": "named-input-big",
+    "flow": {
+      "type": "Let",
+      "assign": {
+        "big": {
+          "type": "Jq",
+          "filter_code": "\"x\" * 300000"
+        }
+      },
+      "subflow": {
+        "type": "Jq",
+        "filter_ref": "filters/big-named.jq"
+      }
+    },
+    "expect": {
+      "result": {
+        "length": 300000,
+        "bound": false
+      }
+    }
+  },
+  {
+    "name": "resolve-file-relative-to-filter",
+    "flow": {
+      "type": "Jq",
+      "filter_ref": "filters/resolve.jq"
+    },
+    "expect": {
+      "result": [
+        "<tests>/filters/x.csv",
+        "<tests>/data/y",
+        "/tmp/q"
+      ]
+    }
+  },
+  {
+    "name": "resolve-file-in-code-relative-to-base",
+    "flow": {
+      "type": "Jq",
+      "filter_code": "import \"flow-ld/flow-ld-jq\" as fl; fl::resolve_file(\"x\")"
+    },
+    "expect": {
+      "result": "<tests>/x"
+    }
+  },
+  {
+    "name": "constructors",
+    "flow": {
+      "type": "Jq",
+      "filter_ref": "filters/constructors.jq"
+    },
+    "options": [
+      "--named",
+      "x=1"
+    ],
+    "expect_jq": ".result | length == 25 and (map(.type) | index(\"Exec\") != null) and .[17].location == \"<tests>/filters/x.json\""
+  },
+  {
+    "name": "constructors-exec-computed-flow",
+    "flow": {
+      "type": "Let",
+      "assign": {
+        "flow": {
+          "type": "Jq",
+          "filter_ref": "filters/build-flow.jq"
+        }
+      },
+      "subflow": {
+        "type": "Exec"
+      }
+    },
+    "expect": {
+      "result": 10
+    }
+  }
+]
